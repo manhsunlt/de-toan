@@ -368,7 +368,7 @@ Nhóm chứa trung vị của mẫu số liệu là</div><div class="pa cot4" ro
 <section class="cau" id="c7" data-n="7" data-loai="sa" data-da="1,5"><header><span class="so">Câu 2</span><span class="muc mV" title="Mã ID: 2D1V3-6">Vận dụng</span></header><div class="de">Một tấm bìa hình vuông cạnh $9$ cm được cắt ở bốn góc bốn hình vuông bằng nhau cạnh $x$ cm rồi gấp thành hộp không nắp. Thể tích hộp lớn nhất khi $x$ bằng bao nhiêu?</div><div class="ngan"><label>Đáp số: <input inputmode="text" autocomplete="off" maxlength="4" aria-label="Đáp số câu 2"></label></div><div class="cc"><button type="button" class="kt">Kiểm tra</button><button type="button" class="hd">Hiện đáp án</button><button type="button" class="lgb" aria-expanded="false">Xem lời giải</button></div><p class="bao" role="status"></p><div class="lg" hidden><b>Lời giải.</b> $V(x)=x(9-2x)^2$ với $0&lt;x&lt;\dfrac{9}{2}$. Ta có $V'(x)=(9-2x)(9-6x)=0\Leftrightarrow x=\dfrac{3}{2}=1{,}5$. $V'$ đổi dấu từ dương sang âm tại $x=1{,}5$ nên thể tích lớn nhất khi $x=1{,}5$.</div></section>
 </main>
 <footer></footer>
-<script id="du-lieu" type="application/json">{"ban": "trinh-chieu", "ma": "de-01", "ten": "ÔN THI VÀO 10 - ĐỀ 01", "phut": 20, "gas": "", "tong": 3.0, "coTuLuan": false}</script>
+<script id="du-lieu" type="application/json">{"ban": "trinh-chieu", "ma": "de-01", "ten": "ÔN THI VÀO 10 - ĐỀ 01", "phut": 20, "gas": "", "tong": 3.0, "coTuLuan": false, "mo": "", "dong": ""}</script>
 <script>
 (function(){
 'use strict';
@@ -461,19 +461,25 @@ function lamBai(){
   var bs=bangSo(function(c){c.scrollIntoView({behavior:'smooth'})}),kq=tao('div','the'),dau=tao('form','the'),nop;
   kq.hidden=true;
   dau.innerHTML='<h2>Thông tin thí sinh</h2><label>Họ và tên<input name="ten" required maxlength="80" autocomplete="name"></label><label>Lớp<input name="lop" required maxlength="20"></label><p></p><button class="nutto">Bắt đầu làm bài</button>';
-  dau.querySelector('p').textContent='Thời gian '+D.phut+' phút, tính từ lúc bấm Bắt đầu. Hết giờ bài tự nộp. Tải lại trang không mất bài.'+(D.gas?' Họ tên, lớp và bài làm được gửi về bảng điểm của giáo viên.':'');
+  var mo=D.mo?Date.parse(D.mo):0,dong=D.dong?Date.parse(D.dong):0;
+  var fmt=function(t){return new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})};
+  dau.querySelector('p').textContent='Thời gian '+D.phut+' phút, tính từ lúc bấm Bắt đầu. Hết giờ bài tự nộp. Tải lại trang không mất bài.'+(mo?' Đề mở lúc '+fmt(mo)+'.':'')+(dong?' Đề đóng lúc '+fmt(dong)+'.':'')+(D.gas?' Họ tên, lớp và bài làm được gửi về bảng điểm của giáo viên.':'');
+  function cong(){var n=Date.now();
+    if(mo&&n<mo){dau.querySelector('h2').textContent='Đề chưa mở';dau.querySelector('p').textContent='Đề mở lúc '+fmt(mo)+'. Em quay lại đúng giờ nhé.';dau.querySelectorAll('input,button').forEach(function(x){x.disabled=true});setTimeout(function(){location.reload()},Math.min(mo-n+1000,2147483647));return false}
+    if(dong&&n>dong&&!st.het){dau.querySelector('h2').textContent='Đã hết thời gian làm bài';dau.querySelector('p').textContent='Đề đã đóng lúc '+fmt(dong)+'.';dau.querySelectorAll('input,button').forEach(function(x){x.disabled=true});return false}
+    return true}
   than.prepend(dau,kq,bs);
   nop=nut('Nộp bài',function(){var t=CAU.filter(function(c){return !daLam(c)}).length;
     if(!nop.dataset.hoi){nop.dataset.hoi=1;nop.textContent=(t?'Còn '+t+' câu trống. ':'')+'Bấm lần nữa để nộp';setTimeout(function(){delete nop.dataset.hoi;nop.textContent='Nộp bài'},5000);return}
     ketThuc()},than,'nutto');
   function hien(m){[].forEach.call(than.children,function(x){if(x!==dau&&x!==kq)x.hidden=!m});dau.hidden=m}
-  function tick(){var c=Math.ceil((st.het-Date.now())/1000);if(c<=0){dh.textContent='HẾT GIỜ';ketThuc();return}
+  function tick(){if(dong&&Date.now()>=dong){dh.textContent='HẾT GIỜ';ketThuc();return}var c=Math.ceil((st.het-Date.now())/1000);if(c<=0){dh.textContent='HẾT GIỜ';ketThuc();return}
     dh.textContent=('0'+Math.floor(c/60)).slice(-2)+':'+('0'+c%60).slice(-2)}
   function chay(){hien(true);CAU.forEach(function(c){dat(c,(st.v||{})[c.dataset.n])});CAU.forEach(dau1);gio=setInterval(tick,500);tick()}
   function dau1(c){nutSo(c).classList.toggle('day',daLam(c))}
   function gom(){var v={};CAU.forEach(function(c){v[c.dataset.n]=lay(c)});return v}
   saiKhiDoi=function(c){dau1(c);st.v=gom();ghi(st)};
-  dau.addEventListener('submit',function(ev){ev.preventDefault();st={ten:dau.ten.value.trim(),lop:dau.lop.value.trim(),het:Date.now()+D.phut*6e4,bat:Date.now(),luot:Date.now().toString(36)+Math.random().toString(36).slice(2,9),v:{}};if(!st.ten||!st.lop)return;ghi(st);chay()});
+  dau.addEventListener('submit',function(ev){ev.preventDefault();if(!cong())return;st={ten:dau.ten.value.trim(),lop:dau.lop.value.trim(),het:Math.min(Date.now()+D.phut*6e4,dong||Infinity),bat:Date.now(),luot:Date.now().toString(36)+Math.random().toString(36).slice(2,9),v:{}};if(!st.ten||!st.lop)return;ghi(st);chay()});
   function khoaBai(){khoa=true;clearInterval(gio);dh.textContent='ĐÃ NỘP';nop.hidden=true;CAU.forEach(function(c){c.querySelectorAll('input,textarea').forEach(function(x){x.readOnly=true})})}
   function ketThuc(){if(st.nop)return;st.v=gom();st.nop=Date.now();ghi(st);khoaBai();cham()}
   function ra(o){st.kq=o;ghi(st);kq.hidden=false;kq.textContent='';
@@ -495,7 +501,7 @@ function lamBai(){
     .then(function(r){return r.json()}).then(function(o){dang=false;if(o.loi)cho('Máy chủ báo: '+o.loi+'. Em báo thầy cô, bài vẫn được giữ trên máy này.',true);else ra(o)})
     .catch(function(){dang=false;cho('Chưa gửi được, có thể do mạng. Em giữ nguyên trang này, bài sẽ tự gửi lại khi có mạng.',true)})}
   window.addEventListener('online',function(){if(st.nop&&!st.kq)cham()});
-  if(st.nop){chay();khoaBai();if(st.kq)ra(st.kq);else cham()}else if(st.het)chay();else hien(false)}
+  if(st.nop){chay();khoaBai();if(st.kq)ra(st.kq);else cham()}else if(st.het)chay();else{hien(false);cong()}}
 /* ===== Trình chiếu ===== */
 function trinhChieu(){
   var i=0,co=1.5,dem=tao('span'),net={},cv=tao('canvas'),but=false,g;cv.id='ve';than.append(cv);
